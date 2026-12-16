@@ -193,7 +193,7 @@ output{flex:none;min-width:52px;text-align:center;font-size:12.5px;font-weight:8
 }
 .wm{position:absolute;pointer-events:none;user-select:none;z-index:0}
 .wm-center{left:50%;top:50%;width:56%;height:56%;transform:translate(-50%,-50%);object-fit:contain}
-.wm-br{right:2.6mm;bottom:2.6mm;width:24%;height:24%;object-fit:contain}
+.wm-br{right:2.6mm;bottom:2.4mm;width:19%;height:19%;object-fit:contain}
 .box-head{display:flex;align-items:baseline;gap:2.2mm;flex-wrap:wrap;border-bottom:.6pt solid #d3ccbe;padding-bottom:1.3mm;margin-bottom:1.7mm;position:relative;z-index:1}
 .who{display:flex;align-items:baseline;gap:1.8mm;min-width:0}
 .no{font-size:.86em;font-weight:700;color:#5f594e;letter-spacing:.01em;font-variant-numeric:tabular-nums}
@@ -271,7 +271,7 @@ output{flex:none;min-width:52px;text-align:center;font-size:12.5px;font-weight:8
 
 <div class="banner" id="banner" hidden>
   <div class="banner-in">
-    <p><b>미니앱</b>에서는 설정이 이 기기에만 저장되고, 구글 시트를 바로 불러오거나 인쇄할 수 없습니다. 인쇄·PDF 저장은 웹 주소에서 하세요.</p>
+    <p><b>미니앱 화면</b>입니다. 미리보기는 여기서도 되지만 <b>인쇄·PDF 저장은 웹 주소에서</b> 하세요. 종이에 맞춘 인쇄는 웹에서만 됩니다.</p>
     <a class="btn" id="liveLink" href="#" target="_blank" rel="noopener">웹 주소에서 열기 →</a>
   </div>
 </div>
@@ -488,11 +488,14 @@ function boot(){
     if(MODE === 'local'){
       var ls = load('saenggibu.settings.v1');
       if(ls && typeof ls === 'object') S = Object.assign({}, DEFAULTS, ls);
-      $('banner').hidden = false;
-      if(LIVE_URL){ $('liveLink').href = LIVE_URL; } else { $('liveLink').hidden = true; }
       setChip('local');
     } else {
       setChip('ready');
+    }
+    var isLive = !!(LIVE_URL && location.hostname && LIVE_URL.indexOf(location.hostname) > -1);
+    if(LIVE_URL && !isLive){
+      $('banner').hidden = false;
+      $('liveLink').href = LIVE_URL;
     }
     applyUI();
     var cached = load('saenggibu.rows.v1');
