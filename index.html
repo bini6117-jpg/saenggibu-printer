@@ -142,6 +142,7 @@ input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--ink2) 75%
 .unit{font-size:12.5px;font-weight:800;color:var(--ink2);margin-right:2px}
 .autobtn{margin-left:auto;font-size:12px;padding:8px 10px}
 .autobtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 1px 0 var(--accent-dk)}
+#segGridCols button{flex:1 1 0;min-width:0;text-align:center}
 input[type=number][disabled]{opacity:.45}
 .fontprev{
   margin-top:8px;padding:9px 11px;border:1px dashed var(--line);border-radius:9px;background:var(--panel2);
@@ -344,8 +345,8 @@ output{flex:none;min-width:52px;text-align:center;font-size:12.5px;font-weight:8
       </div>
       <span class="lbl">칸 배치</span>
       <div class="seg" data-key="grid_cols" id="segGridCols">
-        <button data-v="1">1열<small>위에서 아래로</small></button>
-        <button data-v="2">2열<small>2×3 같은 격자</small></button>
+        <button data-v="1">1열<small>한 줄로</small></button>
+        <button data-v="2">2열<small>격자로</small></button>
       </div>
       <p class="fine" id="perPageHint"></p>
       <div class="grid2">
