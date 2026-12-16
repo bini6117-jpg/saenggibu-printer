@@ -29,8 +29,24 @@ MAX_SHEET_BYTES = 6 * 1024 * 1024
 MAX_ROWS = 3000
 ALLOWED_IMAGE_EXT = {".png", ".jpg", ".jpeg", ".svg", ".webp", ".gif"}
 
-PER_PAGE_OPTIONS = {"1", "2", "3", "grid4", "col4", "auto"}
+PER_PAGE_MAX = 20
+# 예전 버전의 4칸 프리셋 값도 같은 칸 수로 읽는다.
+LEGACY_PER_PAGE = {"grid4": "4", "col4": "4"}
 ORIENTATIONS = {"portrait", "landscape"}
+# G열 본문 글자체(무료 한글 웹폰트) — index.html의 FONTS 목록과 같은 키를 쓴다.
+FONT_KEYS = {
+    "batang",        # 바탕(기본 · 시스템 글꼴)
+    "noto-serif",    # 본명조 Noto Serif KR
+    "noto-sans",     # 본고딕 Noto Sans KR
+    "nanum-myeongjo",  # 나눔명조
+    "nanum-gothic",  # 나눔고딕
+    "gowun-batang",  # 고운바탕
+    "gowun-dodum",   # 고운돋움
+    "song-myung",    # 송명 Song Myung
+    "hahmlet",       # 함렛 Hahmlet
+    "ibm-plex",      # IBM Plex Sans KR
+    "maruburi",      # 마루부리
+}
 MARGINS = {"narrow", "normal", "wide"}
 LOGO_POSITIONS = {"center", "bottom-right"}
 
@@ -39,9 +55,12 @@ DEFAULT_SETTINGS = {
     "skip_header": True,
     "include_blank": True,
     "per_page": "2",
+    "grid_cols": "1",
     "orientation": "portrait",
     "margin": "normal",
     "font_size": 11.0,
+    "body_font": "batang",
+    "show_count": True,
     "memo_side": "수정할 내용은 빨간색, 추가 내용은 검은색",
     "memo_footer": "타학생과 공유 금지, 공유하다 적발시 내용이 변경됨",
     "show_memo_side": True,
@@ -91,7 +110,17 @@ def coerce_value(key, value):
         return max(0, min(100, i))
     s = "" if value is None else str(value)
     if key == "per_page":
-        return s if s in PER_PAGE_OPTIONS else dv
+        if s == "auto":
+            return "auto"
+        try:
+            n = int(LEGACY_PER_PAGE.get(s, s))
+        except (TypeError, ValueError):
+            return dv
+        return str(max(1, min(PER_PAGE_MAX, n)))
+    if key == "grid_cols":
+        return s if s in ("1", "2") else dv
+    if key == "body_font":
+        return s if s in FONT_KEYS else dv
     if key == "orientation":
         return s if s in ORIENTATIONS else dv
     if key == "margin":

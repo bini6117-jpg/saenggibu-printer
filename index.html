@@ -99,11 +99,14 @@ button,input,textarea,select{font-family:inherit}
 .lbl:first-child{margin-top:0}
 .row{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:9px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
-input[type=text],input[type=url],textarea{
+input[type=text],input[type=url],input[type=number],select,textarea{
   width:100%;font-size:13.5px;font-weight:500;padding:9px 10px;border:1px solid var(--line);border-radius:9px;
   background:var(--panel2);color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s;
 }
-input[type=text]:focus,input[type=url]:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent);background:var(--panel)}
+select{cursor:pointer;font-weight:700;font-size:13px}
+input[type=text]:focus,input[type=url]:focus,input[type=number]:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent);background:var(--panel)}
+input[type=number]{text-align:center;font-weight:800;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 textarea{resize:vertical;line-height:1.5}
 input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--ink2) 75%,transparent)}
 
@@ -125,6 +128,25 @@ input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--ink2) 75%
 .seg button small{display:block;font-size:10.5px;font-weight:600;opacity:.7;margin-top:2px}
 .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 1px 0 var(--accent-dk)}
 .seg button[aria-pressed="true"] small{opacity:.85}
+
+/* 칸 수 직접 입력 */
+.numrow{display:flex;align-items:center;gap:6px;margin-top:2px}
+.numrow input[type=number]{width:66px;flex:none;font-size:16.5px;padding:8px 4px;background:var(--panel)}
+.stepbtn{
+  width:34px;height:36px;flex:none;padding:0;border-radius:9px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--ink);font-size:17px;font-weight:800;line-height:1;cursor:pointer;
+  display:grid;place-items:center;transition:background .12s;
+}
+.stepbtn:hover{background:var(--panel)}
+.stepbtn:active{transform:translateY(1px)}
+.unit{font-size:12.5px;font-weight:800;color:var(--ink2);margin-right:2px}
+.autobtn{margin-left:auto;font-size:12px;padding:8px 10px}
+.autobtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 1px 0 var(--accent-dk)}
+input[type=number][disabled]{opacity:.45}
+.fontprev{
+  margin-top:8px;padding:9px 11px;border:1px dashed var(--line);border-radius:9px;background:var(--panel2);
+  font-size:14px;line-height:1.5;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
 
 .slider-row{display:flex;align-items:center;gap:11px}
 input[type=range]{flex:1 1 auto;width:100%;accent-color:var(--accent);height:26px;margin:0;cursor:pointer}
@@ -180,11 +202,6 @@ output{flex:none;min-width:52px;text-align:center;font-size:12.5px;font-weight:8
 .page:last-child{margin-bottom:0}
 .page-inner{display:flex;flex-direction:column;height:100%;min-height:0}
 .boxes{display:grid;gap:4mm;flex:1 1 auto;min-height:0}
-.boxes[data-mode="1"]{grid-template-rows:1fr}
-.boxes[data-mode="2"]{grid-template-rows:1fr 1fr}
-.boxes[data-mode="3"]{grid-template-rows:repeat(3,1fr)}
-.boxes[data-mode="col4"]{grid-template-rows:repeat(4,1fr)}
-.boxes[data-mode="grid4"]{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
 .boxes[data-mode="auto"]{grid-auto-rows:auto}
 
 .box{
@@ -199,10 +216,16 @@ output{flex:none;min-width:52px;text-align:center;font-size:12.5px;font-weight:8
 .no{font-size:.86em;font-weight:700;color:#5f594e;letter-spacing:.01em;font-variant-numeric:tabular-nums}
 .name{font-size:1.16em;font-weight:800;color:#111;letter-spacing:-.01em}
 .gubun{font-size:1.26em;font-weight:800;color:#b8342a;line-height:1.1;padding-left:2.2mm;border-left:1.4pt solid #e3b6b1;letter-spacing:-.01em}
+.cnt{
+  font-size:.66em;font-weight:700;color:#6f6a60;line-height:1.25;white-space:nowrap;
+  font-variant-numeric:tabular-nums;letter-spacing:0;
+  padding:.35mm 1.5mm;border:.5pt solid #ded7c8;border-radius:1mm;background:#faf7ef;
+}
+.cnt b{font-weight:800;color:#3f3a32}
 .memo-side{margin-left:auto;font-size:.7em;font-weight:600;color:#7c7568;line-height:1.25}
 .box-body{
   flex:1 1 auto;min-height:0;position:relative;z-index:1;color:#111;
-  font-family:"Batang","바탕","AppleMyungjo","Nanum Myeongjo","Noto Serif KR",serif;
+  font-family:var(--bf,"Batang","바탕","AppleMyungjo","Nanum Myeongjo","Noto Serif KR",serif);
   font-size:var(--fs);line-height:1.62;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;
 }
 .box-body span{white-space:pre-wrap}
@@ -311,15 +334,20 @@ output{flex:none;min-width:52px;text-align:center;font-size:12.5px;font-weight:8
 
     <section class="card">
       <h2><span class="num">2</span> 칸 나누기</h2>
-      <span class="lbl">페이지당 칸 수</span>
-      <div class="seg" data-key="per_page" id="segPerPage">
-        <button data-v="1">1칸<small>1인 1페이지</small></button>
-        <button data-v="2">2칸<small>세로 2단</small></button>
-        <button data-v="3">3칸<small>세로 3단</small></button>
-        <button data-v="grid4">4칸<small>2×2 격자</small></button>
-        <button data-v="col4">4칸<small>세로 4단</small></button>
-        <button data-v="auto">자동 흐름<small>내용만큼</small></button>
+      <span class="lbl">페이지당 칸 수 <span style="font-weight:600;color:var(--ink2)">(1~20 직접 입력)</span></span>
+      <div class="numrow">
+        <button class="stepbtn" id="perPageDown" type="button" aria-label="한 칸 줄이기">−</button>
+        <input type="number" id="perPageNum" min="1" max="20" step="1" value="2" inputmode="numeric" aria-label="페이지당 칸 수">
+        <span class="unit">칸</span>
+        <button class="stepbtn" id="perPageUp" type="button" aria-label="한 칸 늘리기">+</button>
+        <button class="btn sm autobtn" id="autoFlowBtn" type="button" aria-pressed="false">자동 흐름</button>
       </div>
+      <span class="lbl">칸 배치</span>
+      <div class="seg" data-key="grid_cols" id="segGridCols">
+        <button data-v="1">1열<small>위에서 아래로</small></button>
+        <button data-v="2">2열<small>2×3 같은 격자</small></button>
+      </div>
+      <p class="fine" id="perPageHint"></p>
       <div class="grid2">
         <div>
           <span class="lbl">용지 방향</span>
@@ -340,12 +368,18 @@ output{flex:none;min-width:52px;text-align:center;font-size:12.5px;font-weight:8
     </section>
 
     <section class="card">
-      <h2><span class="num">3</span> 본문 글자 크기</h2>
+      <h2><span class="num">3</span> 본문 글자체 · 크기</h2>
+      <label class="lbl" for="bodyFont">글자체 (G열 내용)</label>
+      <select id="bodyFont"></select>
+      <div class="fontprev" id="fontPrev">가나다라마바사 ABC 123</div>
+      <label class="check" style="margin-top:10px"><input type="checkbox" id="showCount"> 구분 옆에 글자수·나이스 바이트 표시</label>
+      <span class="lbl">글자 크기</span>
       <div class="slider-row">
         <input type="range" id="fontSize" min="8" max="18" step="0.5">
         <output id="fontSizeVal">11pt</output>
       </div>
       <div class="marks"><span>8pt</span><span>13pt</span><span>18pt</span></div>
+      <p class="fine" id="fontNote"></p>
     </section>
 
     <section class="card">
@@ -423,14 +457,44 @@ var LIVE_URL = 'https://saenggibu-printer-production.up.railway.app';
 var MM = 3.7795275591;
 var PAGE = {portrait:{w:210,h:297}, landscape:{w:297,h:210}};
 var MARGINS = {narrow:8, normal:14, wide:22};
-var PER = {'1':1,'2':2,'3':3,'grid4':4,'col4':4};
+var PER_MAX = 20;
 var GAP_MM = 4;
 var FOOT_MM = 9;
 var MAX_W = 60;
 
+/* G열 본문 글자체 — 무료로 풀린 한글 웹폰트. k는 app.py의 FONT_KEYS와 같다.
+   css는 선택했을 때만 <link>로 불러온다(구글 폰트는 한국어 조각만 내려받는다). */
+var FONTS = [
+  {k:'batang', label:'바탕 (기본 · 내 컴퓨터 글꼴)', fam:'"Batang","바탕","AppleMyungjo","Nanum Myeongjo","Noto Serif KR",serif', css:'', probe:''},
+  {k:'noto-serif', label:'본명조 · Noto Serif KR', fam:'"Noto Serif KR",serif', probe:'Noto Serif KR',
+   css:'https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&display=swap'},
+  {k:'noto-sans', label:'본고딕 · Noto Sans KR', fam:'"Noto Sans KR",sans-serif', probe:'Noto Sans KR',
+   css:'https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap'},
+  {k:'nanum-myeongjo', label:'나눔명조 · Nanum Myeongjo', fam:'"Nanum Myeongjo",serif', probe:'Nanum Myeongjo',
+   css:'https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&display=swap'},
+  {k:'nanum-gothic', label:'나눔고딕 · Nanum Gothic', fam:'"Nanum Gothic",sans-serif', probe:'Nanum Gothic',
+   css:'https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&display=swap'},
+  {k:'gowun-batang', label:'고운바탕 · Gowun Batang', fam:'"Gowun Batang",serif', probe:'Gowun Batang',
+   css:'https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap'},
+  {k:'gowun-dodum', label:'고운돋움 · Gowun Dodum', fam:'"Gowun Dodum",sans-serif', probe:'Gowun Dodum',
+   css:'https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap'},
+  {k:'song-myung', label:'송명 · Song Myung', fam:'"Song Myung",serif', probe:'Song Myung',
+   css:'https://fonts.googleapis.com/css2?family=Song+Myung&display=swap'},
+  {k:'hahmlet', label:'함렛 · Hahmlet', fam:'"Hahmlet",serif', probe:'Hahmlet',
+   css:'https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600&display=swap'},
+  {k:'ibm-plex', label:'IBM Plex Sans KR', fam:'"IBM Plex Sans KR",sans-serif', probe:'IBM Plex Sans KR',
+   css:'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&display=swap'},
+  {k:'maruburi', label:'마루부리 · MaruBuri', fam:'"MaruBuri",serif', probe:'MaruBuri',
+   css:'https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css'}
+];
+var FONT_MAP = {};
+for(var fi=0; fi<FONTS.length; fi++) FONT_MAP[FONTS[fi].k] = FONTS[fi];
+var fontAsked = {};
+
 var DEFAULTS = {
   sheet_url:'', skip_header:true, include_blank:true,
-  per_page:'2', orientation:'portrait', margin:'normal', font_size:11,
+  per_page:'2', grid_cols:'1', orientation:'portrait', margin:'normal', font_size:11,
+  body_font:'batang', show_count:true,
   memo_side:'수정할 내용은 빨간색, 추가 내용은 검은색',
   memo_footer:'타학생과 공유 금지, 공유하다 적발시 내용이 변경됨',
   show_memo_side:true, show_memo_footer:true,
@@ -550,8 +614,129 @@ function applyUI(){
   $('fontSizeVal').textContent = num1(S.font_size) + 'pt';
   $('logoOpacity').value = S.logo_opacity;
   $('logoOpacityVal').textContent = S.logo_opacity + '%';
+  $('showCount').checked = !!S.show_count;
+  fillFontSelect();
+  $('bodyFont').value = fontDef().k;
   syncSegs();
+  syncPerPage();
+  applyFont();
   drawLogo();
+}
+
+/* ── 글자체 ───────────────────────────────────────────────── */
+function fontDef(){
+  return FONT_MAP[String(S.body_font)] || FONT_MAP.batang;
+}
+function fillFontSelect(){
+  var sel = $('bodyFont');
+  if(!sel || sel.options.length) return;
+  for(var i=0;i<FONTS.length;i++){
+    var o = document.createElement('option');
+    o.value = FONTS[i].k;
+    o.textContent = FONTS[i].label;
+    sel.appendChild(o);
+  }
+}
+function applyFont(){
+  var f = fontDef();
+  document.documentElement.style.setProperty('--bf', f.fam);
+  var prev = $('fontPrev');
+  if(prev){
+    prev.style.fontFamily = f.fam;
+    prev.textContent = '가나다라마바사 ABC 123';
+  }
+  var note = $('fontNote');
+  if(note){
+    note.innerHTML = f.css
+      ? '웹폰트라 처음 고를 때만 내려받습니다. 미니앱 미리보기에서는 기본 글꼴로 보일 수 있고, <b>웹 주소</b>와 인쇄물에는 선택한 글자체로 나옵니다.'
+      : '내 컴퓨터에 있는 바탕 글꼴입니다. 다른 글자체를 고르면 무료 웹폰트를 불러와 미리보기·인쇄에 그대로 반영합니다.';
+  }
+  if(f.css && !fontAsked[f.k]){
+    fontAsked[f.k] = true;
+    var l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = f.css;
+    l.setAttribute('data-font', f.k);
+    l.onload = function(){ scheduleDraw(); };
+    l.onerror = function(){ fontAsked[f.k] = false; };
+    document.head.appendChild(l);
+  }
+}
+
+/* ── 칸 나누기(숫자 직접 입력) ────────────────────────────── */
+var lastPerPage = 2;
+function isAutoFlow(){ return String(S.per_page) === 'auto'; }
+function perPageNum(){
+  if(isAutoFlow()) return 0;
+  var n = parseInt(String(S.per_page == null ? '2' : S.per_page), 10);
+  if(!isFinite(n)) n = 2;
+  return Math.max(1, Math.min(PER_MAX, n));
+}
+function gridCols(){ return String(S.grid_cols) === '2' ? 2 : 1; }
+function gridRows(){ return Math.ceil(perPageNum() / gridCols()); }
+function syncPerPage(){
+  var inp = $('perPageNum'), auto = isAutoFlow();
+  if(!inp) return;
+  var n = perPageNum();
+  if(!auto) lastPerPage = n;
+  if(document.activeElement !== inp) inp.value = auto ? lastPerPage : n;
+  inp.disabled = auto;
+  $('autoFlowBtn').setAttribute('aria-pressed', auto ? 'true' : 'false');
+  var hint = $('perPageHint');
+  if(!hint) return;
+  if(auto){
+    hint.innerHTML = '<b>자동 흐름</b> · 내용이 길면 다음 칸으로 넘어가고, 남는 칸은 비우지 않고 채웁니다.';
+  } else {
+    var c = gridCols();
+    hint.innerHTML = '<b>' + n + '칸</b> · ' + c + '열 → ' +
+      (c === 2 ? '가로 2 × 세로 ' + gridRows() + ' 배치' : '세로 ' + gridRows() + '단 배치') +
+      ' (예: 6칸 + 2열 = 2×3)';
+  }
+}
+function stepPerPage(d){
+  var n = Math.max(1, Math.min(PER_MAX, (perPageNum() || lastPerPage) + d));
+  S.per_page = String(n);
+  $('perPageNum').value = n;
+  scheduleSave(); syncPerPage(); draw();
+}
+function applyGridLayout(grid){
+  if(isAutoFlow()){
+    grid.setAttribute('data-mode', 'auto');
+    grid.style.gridTemplateColumns = '';
+    grid.style.gridTemplateRows = '';
+    return;
+  }
+  var c = gridCols();
+  grid.setAttribute('data-mode', 'num');
+  grid.style.gridTemplateColumns = 'repeat(' + c + ', minmax(0, 1fr))';
+  grid.style.gridTemplateRows = 'repeat(' + gridRows() + ', minmax(0, 1fr))';
+}
+
+/* ── 글자수 · 나이스(NEIS) 바이트 ────────────────────────────
+   「2026학년도 학교생활기록부 기재요령」 [참고자료 8] 주석:
+   한글 1자 3Byte, 영문·숫자 1자 1Byte, 엔터(Enter) 1Byte (띄어쓰기도 1Byte).
+   그래서 ASCII는 1B, 그 밖의 글자는 UTF-8 길이(한글·한자 3B)로 센다. */
+var HTML_ENT = {'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&#39;':"'",'&nbsp;':'\u00a0'};
+function bodyPlain(s, isHtml){
+  var t = String(s == null ? '' : s);
+  if(!isHtml) return t;
+  t = t.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '');
+  return t.replace(/&(amp|lt|gt|quot|#39|nbsp);/g, function(m){ return HTML_ENT[m] || m; });
+}
+function neisCount(text){
+  var t = String(text == null ? '' : text);
+  var chars = 0, bytes = 0;
+  var arr = (typeof Array.from === 'function') ? Array.from(t) : t.split('');
+  for(var i=0;i<arr.length;i++){
+    var cp = (typeof arr[i].codePointAt === 'function') ? arr[i].codePointAt(0) : arr[i].charCodeAt(0);
+    if(cp === 13) continue;              // CRLF·CR의 CR은 세지 않는다(엔터 한 번 = 1B)
+    chars += 1;
+    bytes += (cp > 127) ? 3 : 1;
+  }
+  return {chars:chars, bytes:bytes};
+}
+function fmtNum(n){
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 function num1(v){ var n = Number(v) || 0; return (Math.round(n*10)/10).toFixed(1).replace(/\.0$/,''); }
 
@@ -632,6 +817,14 @@ function makeBox(it){
   if(it.gubun){
     var sg = document.createElement('span'); sg.className = 'gubun'; sg.textContent = it.gubun; head.appendChild(sg);
   }
+  if(S.show_count){
+    var c = neisCount(bodyPlain(it.body, DATA.html));
+    var sc = document.createElement('span');
+    sc.className = 'cnt';
+    sc.textContent = fmtNum(c.chars) + '자 · ' + fmtNum(c.bytes) + 'B';
+    sc.title = '나이스 기준 바이트: 한글 3B · 영문·숫자·공백 1B · 줄바꿈 1B (띄어쓰기 포함)';
+    head.appendChild(sc);
+  }
   if(S.show_memo_side && String(S.memo_side||'').trim()){
     var sm = document.createElement('span'); sm.className = 'memo-side'; sm.textContent = S.memo_side; head.appendChild(sm);
   }
@@ -674,9 +867,8 @@ function measureHeights(items, wmm){
 function paginate(res){
   var items = res.items;
   if(!items.length) return [];
-  var mode = S.per_page;
-  if(mode !== 'auto'){
-    var n = PER[mode] || 2, pages = [];
+  if(!isAutoFlow()){
+    var n = perPageNum(), pages = [];
     for(var i=0;i<items.length;i+=n) pages.push(items.slice(i, i+n));
     return pages;
   }
@@ -713,7 +905,7 @@ function draw(){
     inner.className = 'page-inner';
     var grid = document.createElement('div');
     grid.className = 'boxes';
-    grid.setAttribute('data-mode', S.per_page);
+    applyGridLayout(grid);
     for(var b=0;b<pages[p].length;b++) grid.appendChild(makeBox(pages[p][b]));
     inner.appendChild(grid);
     if(S.show_memo_footer && String(S.memo_footer||'').trim()){
@@ -1083,6 +1275,44 @@ function bind(){
   $('includeBlank').addEventListener('change', function(){ S.include_blank = this.checked; scheduleSave(); scheduleDraw(); });
   $('showMemoSide').addEventListener('change', function(){ S.show_memo_side = this.checked; scheduleSave(); scheduleDraw(); });
   $('showMemoFooter').addEventListener('change', function(){ S.show_memo_footer = this.checked; scheduleSave(); scheduleDraw(); });
+  $('showCount').addEventListener('change', function(){ S.show_count = this.checked; scheduleSave(); scheduleDraw(); });
+
+  /* 칸 수 직접 입력 · 자동 흐름 */
+  $('perPageNum').addEventListener('input', function(){
+    var n = parseInt(this.value, 10);
+    if(!isFinite(n)) return;
+    n = Math.max(1, Math.min(PER_MAX, n));
+    S.per_page = String(n);
+    lastPerPage = n;
+    scheduleSave(); syncPerPage(); scheduleDraw();
+  });
+  $('perPageNum').addEventListener('change', function(){
+    var n = parseInt(this.value, 10);
+    n = isFinite(n) ? Math.max(1, Math.min(PER_MAX, n)) : lastPerPage;
+    this.value = n;
+    S.per_page = String(n);
+    lastPerPage = n;
+    scheduleSave(); syncPerPage(); draw();
+  });
+  $('perPageUp').addEventListener('click', function(){ stepPerPage(1); });
+  $('perPageDown').addEventListener('click', function(){ stepPerPage(-1); });
+  $('autoFlowBtn').addEventListener('click', function(){
+    if(isAutoFlow()){
+      var n = parseInt($('perPageNum').value, 10);
+      n = isFinite(n) ? Math.max(1, Math.min(PER_MAX, n)) : lastPerPage;
+      S.per_page = String(n);
+      lastPerPage = n;
+    } else {
+      S.per_page = 'auto';
+    }
+    scheduleSave(); syncPerPage(); draw();
+  });
+
+  /* 글자체 */
+  $('bodyFont').addEventListener('change', function(){
+    S.body_font = FONT_MAP[this.value] ? this.value : 'batang';
+    applyFont(); scheduleSave(); draw();
+  });
 
   $('memoSide').addEventListener('input', function(){ S.memo_side = this.value; scheduleSave(); scheduleDraw(); });
   $('memoFooter').addEventListener('input', function(){ S.memo_footer = this.value; scheduleSave(); scheduleDraw(); });
@@ -1177,7 +1407,7 @@ function bind(){
 
   $('printBtn').addEventListener('click', function(){
     if(!DATA.rows.length){ showMsg({code:'empty', message:'먼저 자료를 불러와 주세요.'}); return; }
-    window.print();
+    printNow();
   });
   $('zoomIn').addEventListener('click', function(){ userZoom = Math.min(2, userZoom * 1.15); applyZoom(); });
   $('zoomOut').addEventListener('click', function(){ userZoom = Math.max(0.3, userZoom / 1.15); applyZoom(); });
@@ -1189,6 +1419,18 @@ function bind(){
 
   window.addEventListener('beforeprint', function(){ $('stack').style.transform = 'none'; });
   window.addEventListener('afterprint', function(){ applyZoom(); });
+}
+
+/* ── 인쇄(웹폰트가 다 불러와진 뒤에) ─────────────────────── */
+function printNow(){
+  var done = false;
+  function go(){ if(done) return; done = true; window.print(); }
+  if(document.fonts && document.fonts.ready && document.fonts.ready.then){
+    var t = setTimeout(go, 2000);
+    document.fonts.ready.then(function(){ clearTimeout(t); go(); }, function(){ clearTimeout(t); go(); });
+  } else {
+    go();
+  }
 }
 
 /* ── 오류 표시 ────────────────────────────────────────────── */
