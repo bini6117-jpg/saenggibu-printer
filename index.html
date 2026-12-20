@@ -115,6 +115,20 @@ input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--ink2) 75%
 .check.inline{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--ink2)}
 .toggles{flex-direction:column;align-items:flex-start;gap:7px}
 
+/* F열 출력 조건 */
+.flagbox{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.fchip{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:12.2px;font-weight:700;line-height:1.2;
+  padding:7px 10px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+  cursor:pointer;transition:background .12s,border-color .12s,color .12s;
+}
+.fchip:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.fchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 1px 0 var(--accent-dk)}
+.fchip .n{font-weight:800;opacity:.78;font-variant-numeric:tabular-nums}
+.fchip[disabled]{opacity:.5;cursor:not-allowed}
+.fchip[disabled]:hover{border-color:var(--line)}
+.flagbox .fchip[data-sym]{min-width:40px;font-size:13px}
+
 .fine{font-size:11.3px;line-height:1.55;color:var(--ink2);margin-top:9px;padding-top:8px;border-top:1px dashed var(--line2)}
 .fine b{color:var(--ink);font-weight:700}
 
@@ -328,9 +342,30 @@ output{flex:none;min-width:52px;text-align:center;font-size:12.5px;font-weight:8
 
       <div class="row toggles">
         <label class="check"><input type="checkbox" id="skipHeader"> 첫 행은 제목(머리글) — 건너뛰기</label>
-        <label class="check"><input type="checkbox" id="includeBlank"> F열이 빈칸인 항목도 출력</label>
       </div>
-      <p class="fine"><b>A</b> 학년 · <b>B</b> 반 · <b>C</b> 번호 · <b>D</b> 이름 · <b>E</b> 구분 · <b>F</b> 출력여부(O/X) · <b>G</b> 내용<br>H열부터는 참고용이라 미리보기에 나오지 않습니다.</p>
+      <p class="fine"><b>A</b> 학년 · <b>B</b> 반 · <b>C</b> 번호 · <b>D</b> 이름 · <b>E</b> 구분 · <b>F</b> 출력여부 · <b>G</b> 내용<br>H열부터는 참고용이라 미리보기에 나오지 않습니다. F열에서 출력할 기호는 바로 아래 <b>F열 출력 조건</b>에서 정합니다.</p>
+    </section>
+
+    <section class="card" id="cardFlag">
+      <h2><span class="num">F</span> F열 출력 조건</h2>
+      <span class="lbl">빠른 선택</span>
+      <div class="seg" id="flagPresets">
+        <button type="button" data-preset="O">O만 출력</button>
+        <button type="button" data-preset="△">△만 출력</button>
+        <button type="button" data-preset="O,△">O · △ 함께</button>
+      </div>
+      <label class="lbl" for="flagFilter">출력할 기호·문자 직접 입력</label>
+      <input id="flagFilter" type="text" maxlength="200" autocomplete="off" spellcheck="false" placeholder="예: O, △, ★ (쉼표·공백으로 여러 개)">
+      <span class="lbl">자주 쓰는 기호 <span style="font-weight:600;color:var(--ink2)">(눌러서 넣고 빼기)</span></span>
+      <div class="flagbox" id="flagSymbols"></div>
+      <div class="row" style="margin-top:11px">
+        <label class="check"><input type="checkbox" id="includeBlank"> 빈칸도 출력 <span style="font-weight:600;color:var(--ink2)">(기본 꺼짐)</span></label>
+      </div>
+      <div id="flagCountsWrap" hidden>
+        <span class="lbl">이 자료의 F열 값 <span style="font-weight:600;color:var(--ink2)">(눌러서 넣고 빼기)</span></span>
+        <div class="flagbox" id="flagCounts"></div>
+      </div>
+      <p class="fine" id="flagNote"><b>X</b>·<b>x</b>는 목록에 넣어도 항상 제외되고, <b>빈칸</b>은 <b>빈칸도 출력</b>을 켰을 때만 나옵니다. O는 대소문자 구분 없이 맞추고, △·★ 같은 다른 기호는 정확히 같은 값만 출력합니다.</p>
     </section>
 
     <section class="card">
@@ -494,7 +529,7 @@ for(var fi=0; fi<FONTS.length; fi++) FONT_MAP[FONTS[fi].k] = FONTS[fi];
 var fontAsked = {};
 
 var DEFAULTS = {
-  sheet_url:'', skip_header:true, include_blank:true,
+  sheet_url:'', skip_header:true, include_blank:false, flag_filter:'O',
   per_page:'2', grid_cols:'1', orientation:'portrait', margin:'normal', font_size:11,
   body_font:'batang', show_count:true,
   memo_side:'수정할 내용은 빨간색, 추가 내용은 검은색',
@@ -507,11 +542,11 @@ var SAMPLE = [
   ['학년','반','번호','이름','구분','출력여부','내용','비고'],
   ['1','7','3','강도윤','자율활동','O','학급 자치 회의에서 "교실 소음 줄이기" 안건을 직접 제안하고, 친구들의 의견을 모아 학급 규칙 초안을 만들었다. 회의록을 정리해 게시판에 공유하며 민주적인 의사 결정 과정을 주도적으로 이끌었다.',''],
   ['1','7','8','김서연','진로활동','O','진로 탐색 주간에 생명과학 분야 도서를 읽고 유전자 편집 기술의 윤리적 쟁점을 조사해 보고서로 작성하였다. 여러 관점을 비교하며 자신의 진로 계획을 구체화하는 태도가 돋보인다.',''],
-  ['1','7','12','박지후','동아리활동','O','과학 동아리에서 "미세먼지 측정기 제작" 프로젝트에 참여해 센서 조립과 데이터 기록을 맡았다. 측정 결과를 그래프로 정리해 발표하였고, 실패한 실험의 원인을 스스로 분석해 다시 시도하는 끈기를 보였다.',''],
-  ['1','7','17','이하은','교과 세부능력 및 특기사항','O','국어 시간 토론에서 "청소년의 SNS 사용 제한" 주제로 찬성 측 입론을 맡아 근거 자료를 체계적으로 제시하였다. 상대 주장의 허점을 예의를 갖추어 반박하였으며, 소감문에서 자신의 주장을 반성적으로 검토하는 모습을 보였다.',''],
+  ['1','7','12','박지후','동아리활동','△','과학 동아리에서 "미세먼지 측정기 제작" 프로젝트에 참여해 센서 조립과 데이터 기록을 맡았다. 측정 결과를 그래프로 정리해 발표하였고, 실패한 실험의 원인을 스스로 분석해 다시 시도하는 끈기를 보였다.',''],
+  ['1','7','17','이하은','교과 세부능력 및 특기사항','★','국어 시간 토론에서 "청소년의 SNS 사용 제한" 주제로 찬성 측 입론을 맡아 근거 자료를 체계적으로 제시하였다. 상대 주장의 허점을 예의를 갖추어 반박하였으며, 소감문에서 자신의 주장을 반성적으로 검토하는 모습을 보였다.',''],
   ['1','7','21','정민재','자율활동','X','이 항목은 F열이 X로 표시되어 미리보기에 나오지 않습니다. (체험학습 참여로 활동 기록 정리 중)','제외 예시'],
   ['1','7','25','최유진','진로활동','O','직업 체험 활동 후 관심 직무인 데이터 분석가의 업무를 조사하여 발표하였다. 인터뷰 내용을 표로 정리하고, 필요한 역량을 스스로 점검해 방학 중 학습 계획을 세우는 등 진로 설계에 주도적으로 참여하였다.',''],
-  ['1','7','28','한지원','동아리활동','O','문학 동아리에서 시집을 함께 읽고 서평을 작성해 교내 도서관 게시판에 게시하였다. 자기만의 해석을 설득력 있게 표현하였으며, 동생 학년 대상 낭독 봉사에서도 책임감 있는 태도를 보였다.','']
+  ['1','7','28','한지원','동아리활동','','문학 동아리에서 시집을 함께 읽고 서평을 작성해 교내 도서관 게시판에 게시하였다. 자기만의 해석을 설득력 있게 표현하였으며, 동생 학년 대상 낭독 봉사에서도 책임감 있는 태도를 보였다.','']
 ];
 
 /* ── 상태 ─────────────────────────────────────────────────── */
@@ -621,6 +656,7 @@ function applyUI(){
   $('bodyFont').value = fontDef().k;
   syncSegs();
   syncPerPage();
+  syncFlagUI();
   applyFont();
   drawLogo();
 }
@@ -769,12 +805,128 @@ function scheduleDraw(){
   rafId = requestAnimationFrame(function(){ rafId = null; draw(); });
 }
 
+/* ── F열 출력 조건 ──────────────────────────────────────────
+   F열(출력여부)에서 「출력 조건」에 적은 기호·문자와 같은 값만 출력한다.
+   앞뒤 공백은 무시하고, 영문 o/O처럼 대소문자는 구분하지 않으며,
+   X·x·×·엑스는 조건에 넣어도 항상 제외한다. 빈칸은 「빈칸도 출력」을 켰을 때만 나온다. */
+var FLAG_SYMBOLS = ['O', '△', '★', '✓', '●'];
+var FLAG_SEP = /[,，\s]+/;
+
+function splitFlagTokens(str){
+  var parts = String(str == null ? '' : str).split(FLAG_SEP);
+  var out = [], seen = {};
+  for(var i=0;i<parts.length;i++){
+    var t = parts[i].trim();
+    if(!t) continue;
+    var k = t.toUpperCase();
+    if(seen[k]) continue;
+    seen[k] = 1;
+    out.push(t);
+  }
+  return out;
+}
+function flagTokens(){ return splitFlagTokens(S.flag_filter); }
+function normalizeFlagInput(str){ return splitFlagTokens(str).join(', '); }
+function cleanFlag(v){ return String(v == null ? '' : v).replace(/\u00a0/g, ' ').trim(); }
+function isXFlag(flag){
+  var f = cleanFlag(flag);
+  if(!f) return false;
+  return f.toUpperCase() === 'X' || f === '×' || f === '엑스';
+}
+function hasFlagToken(tokens, val){
+  var v = cleanFlag(val).toUpperCase();
+  if(!v) return false;
+  for(var i=0;i<tokens.length;i++){
+    if(String(tokens[i]).trim().toUpperCase() === v) return true;
+  }
+  return false;
+}
+function sameFlagSet(a, b){
+  var ta = splitFlagTokens(a), tb = splitFlagTokens(b);
+  if(ta.length !== tb.length) return false;
+  for(var i=0;i<ta.length;i++){ if(!hasFlagToken(tb, ta[i])) return false; }
+  return true;
+}
+function buildFlagSymbols(){
+  var box = $('flagSymbols');
+  if(!box || box.children.length) return;
+  for(var i=0;i<FLAG_SYMBOLS.length;i++){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'fchip';
+    b.setAttribute('data-sym', FLAG_SYMBOLS[i]);
+    b.setAttribute('aria-pressed', 'false');
+    b.textContent = FLAG_SYMBOLS[i];
+    box.appendChild(b);
+  }
+}
+function syncFlagUI(){
+  var inp = $('flagFilter');
+  if(inp && document.activeElement !== inp) inp.value = S.flag_filter == null ? '' : S.flag_filter;
+  var toks = flagTokens();
+  var pres = document.querySelectorAll('#flagPresets button[data-preset]');
+  for(var i=0;i<pres.length;i++){
+    pres[i].setAttribute('aria-pressed', sameFlagSet(toks, pres[i].getAttribute('data-preset')) ? 'true' : 'false');
+  }
+  var syms = document.querySelectorAll('#flagSymbols .fchip[data-sym]');
+  for(var j=0;j<syms.length;j++){
+    syms[j].setAttribute('aria-pressed', hasFlagToken(toks, syms[j].getAttribute('data-sym')) ? 'true' : 'false');
+  }
+}
+function setFlagFilter(str){
+  S.flag_filter = normalizeFlagInput(str);
+  var inp = $('flagFilter');
+  if(inp) inp.value = S.flag_filter;
+  scheduleSave(); syncFlagUI(); scheduleDraw();
+}
+function toggleFlagToken(val){
+  var toks = splitFlagTokens(S.flag_filter);
+  var v = cleanFlag(val);
+  if(!v) return;
+  if(hasFlagToken(toks, v)){
+    var up = v.toUpperCase();
+    toks = toks.filter(function(t){ return String(t).trim().toUpperCase() !== up; });
+  } else {
+    toks.push(v);
+  }
+  setFlagFilter(toks.join(', '));
+}
+function renderFlagCounts(res){
+  var wrap = $('flagCountsWrap'), box = $('flagCounts');
+  if(!wrap || !box) return;
+  var counts = res && res.counts ? res.counts : {};
+  var keys = Object.keys(counts);
+  if(!keys.length){ wrap.hidden = true; box.innerHTML = ''; return; }
+  wrap.hidden = false;
+  var toks = res.tokens || [];
+  var html = '';
+  for(var i=0;i<keys.length;i++){
+    var c = counts[keys[i]];
+    var label = c.blank ? '빈칸' : c.label;
+    var pressed = 'false', dis = '', title = '';
+    if(c.blank){
+      pressed = S.include_blank ? 'true' : 'false';
+    } else if(c.isX){
+      dis = ' disabled'; title = ' title="X는 조건에 넣어도 항상 제외됩니다"';
+    } else {
+      pressed = hasFlagToken(toks, c.label) ? 'true' : 'false';
+    }
+    html += '<button type="button" class="fchip" aria-pressed="' + pressed + '"' + dis + title +
+      (c.blank ? ' data-flag-blank="1"' : ' data-flag-val="' + esc(c.label) + '"') + '>' +
+      esc(label) + ' <span class="n">' + fmtNum(c.count) + '</span></button>';
+  }
+  box.innerHTML = html;
+}
+
 /* ── 자료 → 항목 ──────────────────────────────────────────── */
 function buildItems(){
   var rows = DATA.rows || [];
   var skip = !!S.skip_header && rows.length > 0;
   var list = skip ? rows.slice(1) : rows.slice();
-  var items = [], excluded = 0, blank = 0;
+  var tokens = flagTokens();
+  var includeBlank = !!S.include_blank;
+  var counts = {}, countKeys = [];
+  var items = [], xCount = 0, blankCount = 0, blankIncluded = 0, otherExcluded = 0;
   for(var i=0;i<list.length;i++){
     var r = list[i] || [];
     var hak = String(r[0]==null?'':r[0]).trim();
@@ -782,15 +934,38 @@ function buildItems(){
     var num = String(r[2]==null?'':r[2]).trim();
     var name = String(r[3]==null?'':r[3]).trim();
     var gubun = String(r[4]==null?'':r[4]).trim();
-    var flag = String(r[5]==null?'':r[5]).trim();
+    var flag = cleanFlag(r[5]);
     var body = String(r[6]==null?'':r[6]);
     if(!hak && !ban && !num && !name && !gubun && !plainText(body)) continue;
-    var up = flag.toUpperCase();
-    if(up === 'X' || up === '×' || flag === '엑스'){ excluded++; continue; }
-    if(!flag){ blank++; if(!S.include_blank) continue; }
-    items.push({hak:hak, ban:ban, num:num, name:name, gubun:gubun, body:body});
+
+    var isX = isXFlag(flag);
+    var blank = !flag;
+    var ck = blank ? 'blank' : 'v:' + flag.toUpperCase();
+    if(!counts[ck]){
+      counts[ck] = {label:flag, count:0, blank:blank, isX:isX};
+      countKeys.push(ck);
+    }
+    counts[ck].count++;
+
+    if(isX){ xCount++; continue; }
+    if(blank){
+      blankCount++;
+      if(!includeBlank) continue;
+      blankIncluded++;
+      items.push({hak:hak, ban:ban, num:num, name:name, gubun:gubun, body:body, flag:flag});
+      continue;
+    }
+    if(!hasFlagToken(tokens, flag)){ otherExcluded++; continue; }
+    items.push({hak:hak, ban:ban, num:num, name:name, gubun:gubun, body:body, flag:flag});
   }
-  return {items:items, excluded:excluded, blank:blank, skipped:skip && rows.length > 0};
+  var ordered = {};
+  for(var k=0;k<countKeys.length;k++) ordered[countKeys[k]] = counts[countKeys[k]];
+  return {
+    items:items, excluded:xCount, xCount:xCount,
+    blankCount:blankCount, blankIncluded:blankIncluded, blankExcluded:blankCount - blankIncluded,
+    otherExcluded:otherExcluded, counts:ordered, tokens:tokens,
+    skipped:skip && rows.length > 0
+  };
 }
 
 function makeBox(it){
@@ -897,7 +1072,8 @@ function draw(){
   var pages = paginate(res);
   var stack = $('stack');
   stack.innerHTML = '';
-  $('emptyState').hidden = pages.length > 0;
+  renderFlagCounts(res);
+  updateEmptyState(res, pages);
   $('stackWrap').hidden = pages.length === 0;
 
   for(var p=0;p<pages.length;p++){
@@ -952,14 +1128,48 @@ function checkOverflow(){
   return over;
 }
 
+var EMPTY_HTML = null;
+function updateEmptyState(res, pages){
+  var box = $('emptyState');
+  box.hidden = pages.length > 0;
+  var h3 = box.querySelector('h3'), p = box.querySelector('p'), btn = $('emptySample');
+  if(!EMPTY_HTML) EMPTY_HTML = {h3: h3.innerHTML, p: p.innerHTML};
+  var hasRows = !!(DATA.rows && DATA.rows.length);
+  if(pages.length > 0 || !hasRows){
+    h3.innerHTML = EMPTY_HTML.h3;
+    p.innerHTML = EMPTY_HTML.p;
+    if(btn) btn.style.display = '';
+    return;
+  }
+  h3.textContent = '출력할 항목이 없습니다';
+  if(!res.tokens.length){
+    p.innerHTML = 'F열 출력 조건이 비어 있습니다.<br>왼쪽 <b>F열 출력 조건</b>에 출력할 기호를 입력해 주세요.';
+  } else {
+    p.innerHTML = 'F열 값이 출력 조건(<b>' + esc(res.tokens.join(', ')) + '</b>)에 맞는 항목이 없습니다.<br>조건을 바꾸거나 불러온 자료의 F열을 확인해 주세요.';
+  }
+  if(btn) btn.style.display = 'none';
+}
+
 function updateStat(items, pages, res, over){
   var stat = $('stat');
+  var hasRows = !!(DATA.rows && DATA.rows.length);
   if(!items.length){
-    stat.innerHTML = '<span class="muted">자료 없음</span>';
+    if(!hasRows){
+      stat.innerHTML = '<span class="muted">자료 없음</span>';
+    } else {
+      var why = [];
+      if(!res.tokens.length) why.push('F열 출력 조건이 비어 있음');
+      if(res.xCount) why.push('X ' + res.xCount + '건 제외');
+      if(res.blankExcluded) why.push('빈칸 ' + res.blankExcluded + '건 제외');
+      if(res.otherExcluded) why.push('조건 외 ' + res.otherExcluded + '건 제외');
+      stat.innerHTML = '<b>0건</b> · 출력할 항목 없음' + (why.length ? ' <span class="muted">(' + why.join(' · ') + ')</span>' : '');
+    }
   } else {
     var parts = ['<b>' + items.length + '건</b>', pages.length + '쪽'];
-    if(res.excluded) parts.push('X로 제외 ' + res.excluded + '건');
-    if(res.blank) parts.push('F열 빈칸 ' + res.blank + '건');
+    if(res.xCount) parts.push('X로 제외 ' + res.xCount + '건');
+    if(res.otherExcluded) parts.push('조건 외 ' + res.otherExcluded + '건');
+    if(res.blankExcluded) parts.push('빈칸 ' + res.blankExcluded + '건');
+    if(res.blankIncluded) parts.push('빈칸 포함 ' + res.blankIncluded + '건');
     var html = parts.join(' · ');
     if(over) html += ' · <span class="over">칸 넘침 ' + over + '개</span>';
     stat.innerHTML = html;
@@ -1274,7 +1484,42 @@ function bind(){
   });
 
   $('skipHeader').addEventListener('change', function(){ S.skip_header = this.checked; scheduleSave(); scheduleDraw(); });
-  $('includeBlank').addEventListener('change', function(){ S.include_blank = this.checked; scheduleSave(); scheduleDraw(); });
+  $('includeBlank').addEventListener('change', function(){ S.include_blank = this.checked; scheduleSave(); syncFlagUI(); scheduleDraw(); });
+
+  /* F열 출력 조건 */
+  $('flagFilter').addEventListener('input', function(){
+    S.flag_filter = this.value.slice(0, 200);
+    scheduleSave(); syncFlagUI(); scheduleDraw();
+  });
+  $('flagFilter').addEventListener('blur', function(){
+    S.flag_filter = normalizeFlagInput(this.value);
+    this.value = S.flag_filter;
+    scheduleSave(); syncFlagUI(); scheduleDraw();
+  });
+  $('flagFilter').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); this.blur(); }
+  });
+  $('flagPresets').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button[data-preset]') : null;
+    if(!b) return;
+    setFlagFilter(b.getAttribute('data-preset'));
+  });
+  $('flagSymbols').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button[data-sym]') : null;
+    if(!b) return;
+    toggleFlagToken(b.getAttribute('data-sym'));
+  });
+  $('flagCounts').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button[data-flag-val],button[data-flag-blank]') : null;
+    if(!b || b.disabled) return;
+    if(b.hasAttribute('data-flag-blank')){
+      S.include_blank = !S.include_blank;
+      $('includeBlank').checked = S.include_blank;
+      scheduleSave(); syncFlagUI(); draw();
+    } else {
+      toggleFlagToken(b.getAttribute('data-flag-val'));
+    }
+  });
   $('showMemoSide').addEventListener('change', function(){ S.show_memo_side = this.checked; scheduleSave(); scheduleDraw(); });
   $('showMemoFooter').addEventListener('change', function(){ S.show_memo_footer = this.checked; scheduleSave(); scheduleDraw(); });
   $('showCount').addEventListener('change', function(){ S.show_count = this.checked; scheduleSave(); scheduleDraw(); });
@@ -1443,6 +1688,7 @@ window.addEventListener('error', function(e){
   box.textContent = 'JS 오류: ' + (e.message || '') + (e.filename ? '\n' + e.filename + ':' + e.lineno : '');
 });
 
+buildFlagSymbols();
 bind();
 boot();
 })();

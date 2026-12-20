@@ -53,7 +53,8 @@ LOGO_POSITIONS = {"center", "bottom-right"}
 DEFAULT_SETTINGS = {
     "sheet_url": "",
     "skip_header": True,
-    "include_blank": True,
+    "include_blank": False,
+    "flag_filter": "O",
     "per_page": "2",
     "grid_cols": "1",
     "orientation": "portrait",
@@ -86,6 +87,29 @@ def db():
         "CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at REAL NOT NULL)"
     )
     return conn
+
+
+FLAG_SEP_RE = re.compile(r"[,，\s]+")
+FLAG_MAX_TOKENS = 30
+
+
+def normalize_flag_filter(value):
+    """F열 출력 조건 — 쉼표·공백으로 구분해 기호를 정리한다.
+    앞뒤 공백 제거, 대소문자 무시 중복 제거, 기호는 입력한 그대로 둔다."""
+    tokens = []
+    seen = set()
+    for t in FLAG_SEP_RE.split(str(value or "").strip()):
+        t = t.strip()
+        if not t:
+            continue
+        k = t.upper()
+        if k in seen:
+            continue
+        seen.add(k)
+        tokens.append(t)
+        if len(tokens) >= FLAG_MAX_TOKENS:
+            break
+    return ", ".join(tokens)[:200]
 
 
 def coerce_value(key, value):
@@ -131,6 +155,8 @@ def coerce_value(key, value):
         return s.strip()[:2000]
     if key == "logo_name":
         return s.strip()[:200]
+    if key == "flag_filter":
+        return normalize_flag_filter(s)
     return s[:400]
 
 
